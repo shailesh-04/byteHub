@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="dark" lang="en"><head>
+<html lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <!-- SEO:BEGIN (generated) -->
@@ -193,50 +193,13 @@
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <script src="../assets/theme-config.js"></script>
 <link rel="stylesheet" href="../assets/theme.css"/>
 <style>
-
-    /* Custom scrollbar for results area */
-    ::-webkit-scrollbar { width: 8px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #464554; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #908fa0; }
-
-    .glass-card {
-        background: rgba(15, 23, 42, 0.4);
-        backdrop-filter: blur(12px);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    /* Slider styling */
-    input[type=range] {
-        -webkit-appearance: none;
-        width: 100%;
-        background: transparent;
-    }
-    input[type=range]::-webkit-slider-thumb {
-        -webkit-appearance: none;
-        height: 16px;
-        width: 16px;
-        border-radius: 50%;
-        background: #c0c1ff;
-        cursor: pointer;
-        margin-top: -6px;
-        box-shadow: 0 0 10px rgba(192, 193, 255, 0.5);
-    }
-    input[type=range]::-webkit-slider-runnable-track {
-        width: 100%;
-        height: 4px;
-        cursor: pointer;
-        background: #464554;
-        border-radius: 2px;
-    }
-    input[type=range]:focus::-webkit-slider-runnable-track {
-        background: #908fa0;
-    }
+/* Radio cards: checked state is a yellow fill with a black outline */
+    .peer:checked + div { background: #FFEB3B !important; border: 3px solid #000 !important; box-shadow: 4px 4px 0 #000 !important; }
 </style>
 </head>
 <body class="bg-background text-on-background antialiased min-h-screen flex flex-col font-body-md text-body-md overflow-x-hidden selection:bg-primary/30">
@@ -292,7 +255,7 @@
 </label>
 <label class="relative cursor-pointer">
 <input checked="" class="peer sr-only" name="uuid_version" type="radio" value="v4"/>
-<div class="px-4 py-3 rounded-lg border border-outline-variant bg-surface-container-low peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:shadow-[0_0_15px_rgba(192,193,255,0.15)] hover:bg-surface-variant transition-colors flex items-center justify-center gap-2 text-on-surface">
+<div class="px-4 py-3 rounded-lg border border-outline-variant bg-surface-container-low peer-checked:border-primary peer-checked:bg-primary/10 hover:bg-surface-variant transition-colors flex items-center justify-center gap-2 text-on-surface">
 <span class="font-label-sm text-label-sm">UUID v4</span>
 </div>
 </label>
@@ -311,7 +274,7 @@
 </div>
 </div>
 <!-- Generate Action -->
-<button class="w-full bg-primary text-on-primary font-headline-lg-mobile text-[16px] font-semibold py-3 rounded-lg hover:bg-primary-fixed transition-colors flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(192,193,255,0.2)]" id="generate_btn">
+<button class="w-full bg-primary text-on-primary font-headline-lg-mobile text-[16px] font-semibold py-3 rounded-lg hover:bg-primary-fixed transition-colors flex items-center justify-center gap-2" id="generate_btn">
 <span class="material-symbols-outlined">bolt</span> Generate UUIDs
                 </button>
 </div>
@@ -336,7 +299,7 @@
 <span class="material-symbols-outlined text-[16px]">data_object</span> OUTPUT
                     </h3>
 <div class="flex gap-2">
-<button class="px-3 py-1.5 rounded-md border border-white/20 text-on-surface-variant hover:bg-white/5 transition-colors font-label-sm text-label-sm flex items-center gap-1" id="clear_btn">
+<button class="px-3 py-1.5 rounded-md border border-outline-variant text-on-surface-variant hover:bg-surface-variant transition-colors font-label-sm text-label-sm flex items-center gap-1" id="clear_btn">
 <span class="material-symbols-outlined text-[14px]">clear_all</span> Clear
                         </button>
 <button class="px-3 py-1.5 rounded-md bg-secondary-container text-on-secondary-container hover:bg-secondary-fixed transition-colors font-label-sm text-label-sm flex items-center gap-1" id="copy_all_btn">
@@ -345,7 +308,7 @@
 </div>
 </div>
 <!-- Results Display -->
-<div class="flex-1 bg-[#1E293B]/50 p-6 relative group h-[400px] lg:h-auto overflow-hidden">
+<div class="flex-1 bg-surface-container-lowest p-6 relative group h-[400px] lg:h-auto overflow-hidden">
 <!-- Watermark/Empty State -->
 <div class="absolute inset-0 flex flex-col items-center justify-center opacity-30 hidden" id="empty_state">
 <span class="material-symbols-outlined text-6xl text-outline mb-2">fingerprint</span>

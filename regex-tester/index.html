@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html class="dark" lang="en"><head>
+<html lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <!-- SEO:BEGIN (generated) -->
@@ -202,42 +202,24 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <script src="../assets/theme-config.js"></script>
 <link rel="stylesheet" href="../assets/theme.css"/>
 <style>
-        .glass-panel {
-            background: rgba(15, 23, 42, 0.6);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        .regex-highlight {
-            background-color: rgba(78, 222, 163, 0.2);
-            border-bottom: 2px solid #4edea3;
-        }
-        .regex-group-1 { background-color: rgba(128, 131, 255, 0.2); border-bottom: 2px solid #8083ff; }
-        .regex-group-2 { background-color: rgba(255, 185, 95, 0.2); border-bottom: 2px solid #ffb95f; }
-
-        /* Ambient Background */
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle at 50% -20%, rgba(192, 193, 255, 0.05) 0%, rgba(11, 19, 38, 0) 60%);
-            z-index: -1;
-            pointer-events: none;
-        }
+.regex-highlight { background-color: #FFEB3B; border-bottom: 3px solid #000; }
+        .regex-group-1 { background-color: #90CAF9; border-bottom: 3px solid #000; }
+        .regex-group-2 { background-color: #FFCC80; border-bottom: 3px solid #000; }
 
         /* Underlay scroll sync helper */
         #highlightUnderlay { overflow: auto; }
         #highlightUnderlay::-webkit-scrollbar { display: none; }
         #highlightUnderlay { scrollbar-width: none; -ms-overflow-style: none; }
-    </style>
+        #regexInputRow { border: 3px solid #000 !important; background: #FFFFFF !important; }
+        #regexInputRow:focus-within { box-shadow: 4px 4px 0 #2196F3; }
+        #regexInputRow input { border: 0 !important; box-shadow: none !important; }
+        #highlightUnderlay { border: 3px solid #000 !important; }
+</style>
 </head>
 <body class="bg-background text-on-background font-body-md text-body-md antialiased min-h-screen flex flex-col">
 <!-- TopAppBar -->
@@ -277,7 +259,7 @@
                             Regular Expression
                             <span class="text-primary-fixed">ECMAScript (JS)</span>
 </label>
-<div id="regexInputRow" class="flex items-center bg-[#1E293B] border border-outline-variant rounded-lg focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all">
+<div id="regexInputRow" class="flex items-center bg-surface-container-lowest border border-outline-variant rounded-lg focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all">
 <span class="pl-4 text-on-surface-variant text-xl font-label-sm">/</span>
 <input id="regexPattern" class="w-full bg-transparent border-none text-on-surface font-label-sm text-base py-4 px-2 focus:ring-0" placeholder="Enter regex..." type="text" value="([a-zA-Z0-9._-]+)@([a-zA-Z0-9._-]+)\.([a-zA-Z0-9_-]+)" spellcheck="false" autocomplete="off"/>
 <span class="px-2 text-on-surface-variant text-xl font-label-sm">/</span>
@@ -296,7 +278,7 @@
 </label>
 <div class="relative">
 <!-- Underlay for highlights -->
-<div id="highlightUnderlay" aria-hidden="true" class="absolute inset-0 bg-[#1E293B] border border-outline-variant rounded-lg p-4 font-label-sm text-base whitespace-pre-wrap break-words text-transparent pointer-events-none z-0"></div>
+<div id="highlightUnderlay" aria-hidden="true" class="absolute inset-0 bg-surface-container-lowest border border-outline-variant rounded-lg p-4 font-label-sm text-base whitespace-pre-wrap break-words text-transparent pointer-events-none z-0"></div>
 <!-- Actual editable text area -->
 <textarea id="testString" spellcheck="false" class="w-full h-48 bg-transparent border border-outline-variant rounded-lg text-on-surface font-label-sm text-base p-4 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all resize-y z-10 relative bg-opacity-0" placeholder="Enter test string...">Please contact support@tl-engine.com for assistance, or reach out directly to admin@system.net if it's urgent.</textarea>
 </div>
@@ -586,7 +568,7 @@
             html += '<span class="font-label-sm text-xs text-secondary">Match ' + (i + 1) + '</span>';
             html += '<span class="font-label-sm text-xs text-outline">' + start + '-' + end + '</span>';
             html += '</div>';
-            html += '<div class="font-label-sm text-sm text-on-surface break-all mb-3 bg-[#1E293B] p-2 rounded">' + escapeHtml(m[0]) + '</div>';
+            html += '<div class="font-label-sm text-sm text-on-surface break-all mb-3 bg-surface-container-lowest p-2 rounded">' + escapeHtml(m[0]) + '</div>';
 
             if (m.length > 1) {
                 html += '<div class="flex flex-col gap-1 pl-2 border-l-2 border-primary-container/30">';

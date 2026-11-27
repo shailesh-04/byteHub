@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="dark" lang="en"><head>
+<html lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <!-- SEO:BEGIN (generated) -->
@@ -200,29 +200,17 @@
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <script src="../assets/theme-config.js"></script>
 <link rel="stylesheet" href="../assets/theme.css"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
-    .glass-panel {
-        background: rgba(15, 23, 42, 0.4);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    .drag-active {
-        border-color: #8083ff !important;
-        background: rgba(128, 131, 255, 0.1) !important;
-    }
-    .opt-btn[aria-pressed="true"] {
-        background: #c0c1ff;
-        color: #1000a9;
-        border-color: transparent;
-    }
-    .progress-track { height: 4px; background: #2d3449; border-radius: 2px; overflow: hidden; }
-    .progress-fill { height: 100%; background: #8083ff; width: 0; transition: width .2s ease; }
+.drag-active { border-color: #000 !important; border-style: solid !important; background: #FFEB3B !important; }
+    .opt-btn { border: 3px solid #000 !important; font-weight: 700; }
+    .opt-btn[aria-pressed="true"] { background: #FFEB3B; color: #000; border-color: #000; box-shadow: 3px 3px 0 #000; }
+    .progress-track { height: 14px; background: #FFFFFF; border: 3px solid #000; overflow: hidden; }
+    .progress-fill { height: 100%; background: #FFEB3B; width: 0; transition: width .2s ease; border-right: 3px solid #000; }
     .progress-fill.indeterminate { width: 30% !important; animation: slide 1.2s ease-in-out infinite; }
     @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(340%); } }
     button:disabled { opacity: .45; cursor: not-allowed; }
@@ -324,7 +312,7 @@
 <p class="text-[11px] text-outline mt-2">Converts several videos at once, one FFmpeg engine per CPU core. Use fewer if the tab runs out of memory on large files.</p>
 </div>
 <div class="flex flex-col gap-3 mt-2">
-<button id="convert-all-btn" type="button" class="w-full bg-primary-container text-on-primary-container py-3 rounded-lg font-headline-lg-mobile text-[16px] font-semibold hover:bg-primary-fixed hover:shadow-[0_0_15px_rgba(128,131,255,0.4)] transition-all duration-300 flex items-center justify-center gap-2">
+<button id="convert-all-btn" type="button" class="w-full bg-primary-container text-on-primary-container py-3 rounded-lg font-headline-lg-mobile text-[16px] font-semibold hover:bg-tertiary-container transition-all duration-300 flex items-center justify-center gap-2">
 <span class="material-symbols-outlined text-[20px]">sync</span><span>Convert All</span>
 </button>
 <button id="cancel-btn" type="button" class="hidden w-full bg-surface-container-high text-error py-2.5 rounded-lg font-label-sm text-label-sm border border-error/40 hover:bg-error-container/30 transition-all flex items-center justify-center gap-2">

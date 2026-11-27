@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="dark" lang="en"><head>
+<html lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <!-- SEO:BEGIN (generated) -->
@@ -200,11 +200,11 @@
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../assets/theme.css"/>
 <style>
-    #outputPre.wrap-line { white-space: pre-wrap; word-break: break-all; }
+#outputPre.wrap-line { white-space: pre-wrap; word-break: break-all; }
     #outputPre.wrap-pretty { white-space: pre; }
 </style>
 <script src="../assets/theme-config.js"></script>
@@ -247,7 +247,7 @@ All Tools
 <span class="font-label-sm text-label-sm text-secondary">Valid JSON</span>
 </div>
 </div>
-<button id="beautifyBtn" class="flex items-center gap-2 px-4 py-2 bg-inverse-primary text-white font-label-sm text-label-sm rounded-lg hover:bg-primary-container hover:text-on-primary-container transition-all shadow-lg shadow-inverse-primary/20">
+<button id="beautifyBtn" class="flex items-center gap-2 px-4 py-2 bg-inverse-primary text-black font-label-sm text-label-sm rounded-lg hover:bg-primary-container hover:text-on-primary-container transition-all">
 <span class="material-symbols-outlined text-[18px]" data-icon="format_align_left">format_align_left</span>
 Beautify
 </button>
@@ -265,7 +265,7 @@ Clear
 <!-- Editor Grid -->
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter flex-1 min-h-[500px]">
 <!-- Input Pane -->
-<div class="flex flex-col bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden shadow-sm shadow-black/40 relative group">
+<div class="flex flex-col bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden relative group">
 <div class="flex items-center justify-between px-4 py-2 bg-surface-container-highest border-b border-outline-variant">
 <span class="font-label-sm text-label-sm text-on-surface-variant">Raw Input</span>
 <button id="copyInputBtn" class="text-on-surface-variant hover:text-primary transition-colors opacity-0 group-hover:opacity-100" title="Copy to clipboard">
@@ -275,7 +275,7 @@ Clear
 <textarea id="jsonInput" spellcheck="false" class="flex-1 w-full bg-transparent text-on-surface font-label-sm text-label-sm p-4 outline-none resize-none placeholder-on-surface-variant/50 focus:ring-1 focus:ring-primary/50 focus:bg-surface-container/50 transition-colors" placeholder="Paste your messy JSON here...">{ "company": "TechCorp", "employees": [ { "id": 1, "name": "Jane Doe", "department": "Engineering", "active": true }, { "id": 2, "name": "John Smith", "department": "Design", "active": false } ], "metadata": { "lastUpdated": "2023-10-27T10:00:00Z", "version": 1.4, "tags": null } }</textarea>
 </div>
 <!-- Output Pane -->
-<div class="flex flex-col bg-surface border border-outline-variant rounded-xl overflow-hidden shadow-sm shadow-black/40 relative group">
+<div class="flex flex-col bg-surface border border-outline-variant rounded-xl overflow-hidden relative group">
 <div class="flex items-center justify-between px-4 py-2 bg-surface-container-highest border-b border-outline-variant">
 <span class="font-label-sm text-label-sm text-on-surface-variant">Formatted Output</span>
 <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -506,15 +506,15 @@ Clear
 
     beautifyBtn.addEventListener('click', () => {
         mode = 'pretty';
-        beautifyBtn.classList.add('bg-inverse-primary', 'text-white');
-        minifyBtn.classList.remove('bg-inverse-primary', 'text-white');
+        beautifyBtn.classList.add('bg-inverse-primary', 'text-black');
+        minifyBtn.classList.remove('bg-inverse-primary', 'text-black');
         render();
     });
 
     minifyBtn.addEventListener('click', () => {
         mode = 'minified';
-        minifyBtn.classList.add('bg-inverse-primary', 'text-white');
-        beautifyBtn.classList.remove('bg-inverse-primary', 'text-white');
+        minifyBtn.classList.add('bg-inverse-primary', 'text-black');
+        beautifyBtn.classList.remove('bg-inverse-primary', 'text-black');
         render();
     });
 
@@ -555,7 +555,7 @@ Clear
     });
 
     // Initial paint
-    beautifyBtn.classList.add('bg-inverse-primary', 'text-white');
+    beautifyBtn.classList.add('bg-inverse-primary', 'text-black');
     render();
 })();
 </script>

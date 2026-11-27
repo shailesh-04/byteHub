@@ -1,28 +1,326 @@
-/* Shared base styles for every page on this site. Page-specific styles
-   (drop zones, editors, sliders, etc.) stay local to each page's own
-   inline <style> block — only truly universal rules live here. */
+/* Shared base styles for every page on this site — Neubrutalism.
+   Colour tokens live in theme-config.js; this file adds the shared shapes:
+   thick black outlines, hard offset shadows, flat fills, press-down buttons.
+   Page-specific styles stay in each page's own inline <style> block.
+
+   Contrast rule: black text on every fill colour (yellow, red, blue, green,
+   orange); white text only on black. */
+
+:root {
+    --nb-yellow: #FFEB3B;
+    --nb-red: #FF5252;
+    --nb-blue: #2196F3;
+    --nb-black: #000000;
+    --nb-green: #4CAF50;
+    --nb-orange: #FF9800;
+    --nb-paper: #FFFBEB;
+    --nb-white: #FFFFFF;
+    color-scheme: light;
+}
+
+html { background: var(--nb-paper); }
+
+body {
+    background: var(--nb-paper) !important;
+    color: var(--nb-black);
+    font-family: "Space Grotesk", system-ui, sans-serif;
+}
+
+h1, h2, h3 {
+    font-weight: 700 !important;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
 
 .material-symbols-outlined {
-    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
 }
 
 ::selection {
-    background: #c0c1ff;
-    color: #1000a9;
+    background: var(--nb-yellow);
+    color: var(--nb-black);
 }
+
+/* ---------- Utility classes from the style guide ---------- */
+
+.tag {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .25rem .75rem;
+    background: var(--nb-black);
+    color: var(--nb-white);
+    font-size: .75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+
+.highlight {
+    padding: 0 .5rem;
+    background: var(--nb-yellow);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
+/* ---------- Header and footer ---------- */
+
+body > header {
+    background: var(--nb-paper) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+    border-bottom: 4px solid var(--nb-black) !important;
+}
+
+body > header a[class*="border"],
+body > header button[class*="border"] {
+    border: 3px solid var(--nb-black) !important;
+    background: var(--nb-white);
+    color: var(--nb-black) !important;
+    font-weight: 700;
+    box-shadow: 4px 4px 0 var(--nb-black);
+    transition: transform 100ms ease, box-shadow 100ms ease, background-color 100ms ease;
+}
+
+body > header a[class*="border"]:hover,
+body > header button[class*="border"]:hover {
+    background: var(--nb-yellow) !important;
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--nb-black);
+}
+
+body > header a[class*="border"]:active,
+body > header button[class*="border"]:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 var(--nb-black);
+}
+
+body > footer {
+    background: var(--nb-paper) !important;
+    border-top: 4px solid var(--nb-black) !important;
+    opacity: 1 !important;
+}
+
+body > footer a { font-weight: 700; }
+body > footer a:hover { color: var(--nb-black) !important; background: var(--nb-yellow); }
+
+/* ---------- Cards: thick border, hard offset shadow, flat fill ---------- */
+
+.glass-panel,
+.glass-card,
+.tool-panel,
+.tool-card,
+.nb-card,
+main .rounded-xl.border,
+main .rounded-2xl.border {
+    background: var(--nb-white) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border: 4px solid var(--nb-black) !important;
+    border-radius: 0 !important;
+    box-shadow: 8px 8px 0 var(--nb-black) !important;
+}
+
+/* Clickable cards press down like buttons */
+a.tool-card,
+a.glass-panel,
+a.glass-card {
+    transition: transform 100ms ease, box-shadow 100ms ease;
+}
+
+a.tool-card:hover,
+a.glass-panel:hover,
+a.glass-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 10px 10px 0 var(--nb-black) !important;
+}
+
+a.tool-card:active,
+a.glass-panel:active,
+a.glass-card:active {
+    transform: translate(8px, 8px);
+    box-shadow: 0 0 0 var(--nb-black) !important;
+}
+
+/* ---------- Form controls ---------- */
+
+:is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),
+    select,
+    textarea):not(.border-none):not(.border-0) {
+    background-color: var(--nb-white) !important;
+    color: var(--nb-black) !important;
+    border: 3px solid var(--nb-black) !important;
+    border-radius: 0 !important;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-weight: 500;
+    box-shadow: none;
+    transition: box-shadow 100ms ease;
+}
+
+:is(input, select, textarea)::placeholder { color: #4B4B4B !important; opacity: 1; }
+
+:is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea):focus {
+    outline: none !important;
+    --tw-ring-shadow: 0 0 #0000 !important;
+    box-shadow: 4px 4px 0 var(--nb-blue) !important;
+}
+
+:is(input, select, textarea):focus-visible {
+    outline: 3px solid var(--nb-black) !important;
+    outline-offset: 3px;
+}
+
+input[type=checkbox],
+input[type=radio] {
+    accent-color: var(--nb-black);
+}
+
+input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    background: transparent;
+}
+
+input[type=range]::-webkit-slider-runnable-track {
+    height: 8px;
+    background: var(--nb-white);
+    border: 3px solid var(--nb-black);
+    border-radius: 0;
+}
+
+input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -9px;
+    background: var(--nb-yellow);
+    border: 3px solid var(--nb-black);
+    border-radius: 0;
+    box-shadow: 2px 2px 0 var(--nb-black);
+    cursor: pointer;
+}
+
+input[type=range]::-moz-range-track {
+    height: 8px;
+    background: var(--nb-white);
+    border: 3px solid var(--nb-black);
+}
+
+input[type=range]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    background: var(--nb-yellow);
+    border: 3px solid var(--nb-black);
+    border-radius: 0;
+}
+
+input[type=range]:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ---------- Buttons: outline + hard shadow, press-down hover / active ---------- */
+
+main button:is([class*="border"], [class*="bg-"]):not(.border-none):not(.border-0):not([role=tab]):not([data-action]) {
+    border: 3px solid var(--nb-black) !important;
+    border-radius: 0 !important;
+    font-weight: 700;
+    box-shadow: 4px 4px 0 var(--nb-black);
+    transition: transform 100ms ease, box-shadow 100ms ease, background-color 100ms ease;
+}
+
+main button:is([class*="border"], [class*="bg-"]):not(.border-none):not(.border-0):not([role=tab]):not([data-action]):not(:disabled):hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--nb-black);
+}
+
+main button:is([class*="border"], [class*="bg-"]):not(.border-none):not(.border-0):not([role=tab]):not([data-action]):not(:disabled):active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 var(--nb-black);
+}
+
+/* Solid black buttons get the blue offset shadow from the style guide */
+main button.bg-primary:not([data-action]) { box-shadow: 4px 4px 0 var(--nb-blue); }
+main button.bg-primary:not([data-action]):not(:disabled):hover { box-shadow: 6px 6px 0 var(--nb-blue); }
+
+main button:disabled { opacity: .45; cursor: not-allowed; box-shadow: none !important; transform: none !important; }
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+    outline: 4px solid var(--nb-black) !important;
+    outline-offset: 4px;
+}
+
+/* ---------- Generated "About this tool" block (same markup on every tool page) ---------- */
+
+section[aria-label="About this tool"] {
+    background: var(--nb-yellow) !important;
+    border-top: 4px solid var(--nb-black) !important;
+}
+
+section[aria-label="About this tool"] ol > li > span[aria-hidden="true"]:first-child {
+    background: var(--nb-black) !important;
+    color: var(--nb-white) !important;
+    border: 0 !important;
+    font-weight: 700;
+    box-shadow: 3px 3px 0 var(--nb-blue);
+}
+
+section[aria-label="About this tool"] ul > li > span[aria-hidden="true"] { color: var(--nb-black) !important; }
+
+nav[aria-label="Related tools"] li > a,
+a.block.rounded-lg.border {
+    background: var(--nb-white) !important;
+    border: 3px solid var(--nb-black) !important;
+    box-shadow: 4px 4px 0 var(--nb-black);
+    transition: transform 100ms ease, box-shadow 100ms ease;
+}
+
+nav[aria-label="Related tools"] li > a:hover,
+a.block.rounded-lg.border:hover {
+    color: var(--nb-black) !important;
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--nb-black);
+}
+
+nav[aria-label="Related tools"] li > a:active,
+a.block.rounded-lg.border:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 var(--nb-black);
+}
+
+/* ---------- Flat fills only: no gradients, glows or blur ---------- */
+
+[class*="bg-gradient-to-"] { background-image: none !important; }
+[class*="backdrop-blur"] { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* ---------- Code / output surfaces ---------- */
+
+pre { color: var(--nb-black); }
+
+/* ---------- Scrollbars ---------- */
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--nb-paper); }
+::-webkit-scrollbar-thumb { background: var(--nb-black); border-radius: 0; }
+
+/* ---------- Toast ---------- */
 
 .toast {
     position: fixed;
     bottom: 24px;
     left: 50%;
     transform: translateX(-50%) translateY(20px);
-    background: #171f33;
-    color: #dae2fd;
-    border: 1px solid #464554;
+    background: var(--nb-black);
+    color: var(--nb-white);
+    border: 3px solid var(--nb-black);
     padding: 10px 18px;
-    border-radius: 8px;
+    border-radius: 0;
+    box-shadow: 4px 4px 0 var(--nb-yellow);
     font-family: 'JetBrains Mono', monospace;
     font-size: 12px;
+    font-weight: 700;
     opacity: 0;
     pointer-events: none;
     transition: opacity .2s ease, transform .2s ease;
@@ -32,4 +330,17 @@
 .toast.show {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
+}
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    a:hover, a:active, button:hover, button:active {
+        transform: none !important;
+    }
 }

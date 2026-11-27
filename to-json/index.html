@@ -1,5 +1,5 @@
 <!doctype html>
-<html class="dark" lang="en">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -202,46 +202,24 @@
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../assets/theme.css"/>
 <script src="../assets/theme-config.js"></script>
 <style>
-    #uploadSection { cursor: pointer; transition: all 0.2s ease; }
-    #uploadSection.dragover {
-        border-color: #c0c1ff;
-        background-color: rgba(192, 193, 255, 0.06);
-    }
+#uploadSection { cursor: pointer; transition: background-color 0.1s ease; border: 3px dashed #000 !important; }
+    #uploadSection.dragover { border-style: solid !important; background-color: #FFEB3B; }
     #fileInput { display: none; }
-    .tab-btn.active {
-        background: #494bd6;
-        color: #ffffff;
-        border-color: #494bd6;
-    }
-    .preview-content table {
-        width: 100%;
-        border-collapse: collapse;
-    }
+    .tab-btn { border: 3px solid #000 !important; font-weight: 700; }
+    .tab-btn.active { background: #000; color: #FFFFFF; border-color: #000; }
+    .preview-content table { width: 100%; border-collapse: collapse; }
     .preview-content table th {
-        background: #222a3d;
-        color: #dae2fd;
-        padding: 10px 12px;
-        text-align: left;
-        font-weight: 600;
-        position: sticky;
-        top: 0;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 12px;
+        background: #FFEB3B; color: #000; padding: 10px 12px; text-align: left; font-weight: 700;
+        position: sticky; top: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+        border-bottom: 3px solid #000;
     }
-    .preview-content table td {
-        padding: 8px 12px;
-        border-bottom: 1px solid #2d3449;
-        color: #c7c4d7;
-        font-size: 13px;
-    }
-    .preview-content table tr:hover td {
-        background: #171f33;
-    }
+    .preview-content table td { padding: 8px 12px; border-bottom: 2px solid #000; color: #000; font-size: 13px; }
+    .preview-content table tr:hover td { background: #FFFBEB; }
 </style>
 </head>
 <body class="bg-background text-on-background font-body-md text-body-md antialiased min-h-screen flex flex-col selection:bg-primary selection:text-on-primary">
@@ -359,7 +337,7 @@ Skip Empty Cells
 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
 Download File
 </button>
-<button class="flex items-center gap-2 px-5 py-2.5 bg-inverse-primary text-white font-label-sm text-label-sm rounded-lg hover:bg-primary-container hover:text-on-primary-container transition-all" onclick="copyToClipboard()">
+<button class="flex items-center gap-2 px-5 py-2.5 bg-inverse-primary text-black font-label-sm text-label-sm rounded-lg hover:bg-primary-container hover:text-on-primary-container transition-all" onclick="copyToClipboard()">
 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
 Copy to Clipboard
 </button>

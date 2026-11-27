@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="dark" lang="en"><head>
+<html lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <!-- SEO:BEGIN (generated) -->
@@ -185,14 +185,12 @@
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../assets/theme.css"/>
 <style>
-    body { background-color: theme('colors.background'); color: theme('colors.on-background'); }
-    .glass-panel { background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
-    .glass-panel-hover:hover { box-shadow: inset 0 0 0 1px rgba(192, 193, 255, 0.3), 0 0 20px 0 rgba(192, 193, 255, 0.1); }
-    .drop-active { border-color: #c0c1ff !important; background-color: rgba(192, 193, 255, 0.08); }
+.glass-panel-hover:hover { box-shadow: 10px 10px 0 #000 !important; }
+    .drop-active { border-color: #000 !important; border-style: solid !important; background-color: #FFEB3B; }
 </style>
 <script src="../assets/theme-config.js"></script>
 </head>
@@ -262,7 +260,7 @@
 <option value="|">Pipe (|)</option>
 </select>
 </div>
-<button id="convertBtn" class="bg-primary text-on-primary w-full py-3 rounded-lg font-semibold mt-4 hover:bg-primary-fixed transition-colors flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(192,193,255,0.2)]">
+<button id="convertBtn" class="bg-primary text-on-primary w-full py-3 rounded-lg font-semibold mt-4 hover:bg-primary-fixed transition-colors flex items-center justify-center gap-2">
 <span class="material-symbols-outlined" data-icon="transform">transform</span>
                         Convert Data
                     </button>
@@ -294,9 +292,9 @@
 </button>
 </div>
 <!-- Output JSON Panel -->
-<div id="outputPanel" class="flex-1 bg-[#1E293B] relative font-label-sm text-label-sm p-4 overflow-auto text-sm leading-relaxed min-h-[400px]">
+<div id="outputPanel" class="flex-1 bg-surface-container-lowest relative font-label-sm text-label-sm p-4 overflow-auto text-sm leading-relaxed min-h-[400px]">
 <!-- Line Numbers -->
-<div id="outputLineNumbers" class="absolute left-0 top-0 bottom-0 w-12 bg-[#0F172A] border-r border-outline-variant/20 flex flex-col items-center py-4 text-outline select-none pointer-events-none">
+<div id="outputLineNumbers" class="absolute left-0 top-0 bottom-0 w-12 bg-nb-paper border-r border-outline-variant/20 flex flex-col items-center py-4 text-outline select-none pointer-events-none">
 <span>1</span>
 </div>
 <div class="pl-10 text-on-surface">
@@ -315,7 +313,7 @@
 </div>
 </div>
 <!-- Input Preview Panel -->
-<div id="inputPanel" class="hidden flex-1 bg-[#1E293B] relative font-label-sm text-label-sm overflow-auto text-sm leading-relaxed min-h-[400px]">
+<div id="inputPanel" class="hidden flex-1 bg-surface-container-lowest relative font-label-sm text-label-sm overflow-auto text-sm leading-relaxed min-h-[400px]">
 <textarea id="csvInput" spellcheck="false" class="w-full h-full min-h-[400px] bg-transparent text-on-surface p-4 outline-none resize-none placeholder-on-surface-variant/50 focus:ring-1 focus:ring-primary/50 transition-colors" placeholder="Paste your CSV data here, e.g.&#10;name,role&#10;Alice Smith,Admin&#10;Bob Jones,Editor"></textarea>
 </div>
 </div>
