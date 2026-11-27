@@ -1,4 +1,4 @@
-importScripts('converter.js');
+importScripts('converter.js?v=2');
 
 self.onmessage = function (event) {
     const message = event.data;

@@ -62,16 +62,23 @@
 
     function getRecordsForSource() {
         if (!state.parsed) return [];
-        return api.expandRecords(api.getSourceRecords(state.parsed, els.source.value), els.expand.value);
+        return api.expandRecords(api.getSourceRecords(state.parsed, els.source.value), els.expand.value,
+            { repeatParent: $('repeatParentOption').checked });
     }
 
     // Lists arrays of objects inside the current source records (e.g. variants, images) as row options.
+    // Smart stacking ("*") is the default whenever the records contain such lists.
     function renderExpandOptions() {
         const records = state.parsed ? api.getSourceRecords(state.parsed, els.source.value) : [];
         const keys = api.discoverRowArrays(records);
-        const wanted = state.savedExpand !== null ? state.savedExpand : els.expand.value;
-        setOptions(els.expand, [{ value: '', label: 'Record' }].concat(keys.map(key => ({ value: key, label: 'Item in ' + key }))),
-            keys.includes(wanted) ? wanted : '');
+        const options = keys.length
+            ? [{ value: '*', label: 'Smart: stack ' + keys.join(', ') + ' into rows' }, { value: '', label: 'Record (wide columns)' }]
+                .concat(keys.map(key => ({ value: key, label: 'Item in ' + key + ' only' })))
+            : [{ value: '', label: 'Record' }];
+        const wanted = state.savedExpand !== null ? state.savedExpand : '*';
+        const valid = options.some(option => option.value === wanted);
+        setOptions(els.expand, options, valid ? wanted : options[0].value);
+        $('repeatParentWrap').classList.toggle('hidden', els.expand.value !== '*');
     }
 
     function rememberFields() {
@@ -354,8 +361,12 @@
     function resetFields(fields) {
         const selected = new Set(state.selected);
         // Keep the previous selection only when it still applies to the new data's fields.
+        // A saved list where most columns no longer exist (e.g. variants.0.* after switching to the
+        // Smart layout) is stale: start fresh with every column checked instead.
+        const newPaths = new Set(fields.map(field => field.path));
+        const stillValid = Array.from(selected).filter(path => newPaths.has(path)).length;
         const preserve = (state.fields.length > 0 || state.keepSelectionOnNextParse) &&
-            fields.some(field => selected.has(field.path));
+            stillValid > 0 && stillValid * 2 >= selected.size;
         const previousOrder = state.order.slice();
         // Fields that did not exist before (e.g. after switching "One row per") start checked.
         const previousPaths = new Set(state.fields.map(field => field.path));
@@ -395,7 +406,7 @@
 
     function installWorker() {
         try {
-            state.worker = new Worker('worker.js');
+            state.worker = new Worker('worker.js?v=2');
             state.worker.onmessage = event => {
                 if (event.data.id !== state.requestId) return;
                 state.isLoading = false;
@@ -538,7 +549,7 @@
 
     function storeSessionSettings() {
         try {
-            sessionStorage.setItem('tl-json-converter-settings', JSON.stringify({
+            sessionStorage.setItem('tl-json-converter-settings-v2', JSON.stringify({
                 format: els.format.value, mode: state.mode, selected: Array.from(state.selected),
                 order: state.order, aliases: state.aliases, join: state.join, conditions: state.conditions,
                 source: els.source.value, expand: els.expand.value, fileName: els.filename.value, delimiter: els.delimiter.value,
@@ -555,7 +566,7 @@
 
     function restoreSessionSettings() {
         try {
-            const saved = JSON.parse(sessionStorage.getItem('tl-json-converter-settings') || 'null');
+            const saved = JSON.parse(sessionStorage.getItem('tl-json-converter-settings-v2') || 'null');
             if (!saved) return;
             if (['csv', 'excel-csv', 'xlsx', 'tsv', 'xml', 'json'].includes(saved.format)) els.format.value = saved.format;
             if (saved.mode === 'exclude' || saved.mode === 'include') state.mode = saved.mode;
@@ -754,7 +765,8 @@
         parseInput();
         els.input.focus();
     });
-    els.source.addEventListener('change', () => { state.savedExpand = ''; updateSourceFields(); });
+    els.source.addEventListener('change', () => { state.savedExpand = null; updateSourceFields(); });
+    $('repeatParentOption').addEventListener('change', () => updateSourceFields());
     els.expand.addEventListener('change', () => { state.savedExpand = els.expand.value; updateSourceFields(); });
     els.fieldSearch.addEventListener('input', renderFields);
     els.fieldMode.addEventListener('change', () => {

@@ -208,8 +208,46 @@
     }
 
     // One output row per item of record[key]; the parent's other fields repeat on each row.
-    function expandRecords(records, key) {
+    // Fields that link child rows back to their parent (id, handle, product_id, ...) repeat on every row.
+    function isLinkKey(key) {
+        return /^(id|handle|sku|key|uuid|slug)$/i.test(key) || /(^|[_\s-])id$/i.test(key) || /[a-z]Id$/.test(key);
+    }
+
+    function isObjectList(value) {
+        return Array.isArray(value) && value.some(item => item && typeof item === 'object' && !Array.isArray(item));
+    }
+
+    // Smart layout: every list of objects (variants, images, ...) is stacked down the rows instead of
+    // becoming variants.0.*, variants.1.*, images.0.* ... columns. Row i holds item i of each list;
+    // a record takes as many rows as its longest list. The first row carries all parent fields, the
+    // following rows repeat only the link fields (unless repeatParent is set); missing items stay blank.
+    function stackRecords(records, options) {
+        const repeatParent = Boolean(options && options.repeatParent);
+        const output = [];
+        records.forEach(record => {
+            if (!record || typeof record !== 'object' || Array.isArray(record)) { output.push(record); return; }
+            const listKeys = Object.keys(record).filter(key => isObjectList(record[key]));
+            if (!listKeys.length) { output.push(record); return; }
+            const count = Math.max(...listKeys.map(key => record[key].length));
+            for (let index = 0; index < count; index++) {
+                const row = {};
+                Object.keys(record).forEach(key => {
+                    if (listKeys.includes(key)) {
+                        const item = record[key][index];
+                        if (item !== undefined && item !== null) row[key] = item;
+                    } else if (index === 0 || repeatParent || isLinkKey(key)) {
+                        row[key] = record[key];
+                    }
+                });
+                output.push(row);
+            }
+        });
+        return output;
+    }
+
+    function expandRecords(records, key, options) {
         if (!key) return records.slice();
+        if (key === '*') return stackRecords(records, options);
         const output = [];
         records.forEach(record => {
             const items = record && typeof record === 'object' ? record[key] : undefined;
@@ -476,6 +514,7 @@
         discoverFields,
         discoverRowArrays,
         expandRecords,
+        stackRecords,
         effectiveFields,
         uniqueHeaders,
         buildRows,

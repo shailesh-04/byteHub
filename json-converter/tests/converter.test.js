@@ -187,3 +187,25 @@ test('keeps long IDs exact when CSV is opened in Excel', () => {
     const sheet = converter.toSheetRows(records, { fields });
     assert.deepEqual(sheet[1].slice(0, 3), ['9049389793517', '135.99', '00123']);
 });
+
+test('smart layout stacks variants and images down the rows with the product id on every row', () => {
+    const products = [
+        { id: 11, handle: 'lamp', title: 'Lamp', vendor: 'JY', tags: [],
+          variants: [{ id: 1, sku: 'A', product_id: 11 }, { id: 2, sku: 'B', product_id: 11 }],
+          images: [{ id: 7, src: 'a.jpg', variant_ids: [1] }, { id: 8, src: 'b.jpg', variant_ids: [] }, { id: 9, src: 'c.jpg', variant_ids: [2] }],
+          options: [{ name: 'Color', values: ['Red', 'Blue'] }] },
+        { id: 12, handle: 'fan', title: 'Fan', vendor: 'JY', tags: ['x'], variants: [{ id: 3, sku: 'C', product_id: 12 }], images: [], options: [] }
+    ];
+    const rows = converter.expandRecords(products, '*');
+    const fields = converter.discoverFields(rows);
+    assert.deepEqual(fields.map(field => field.path), ['id', 'handle', 'title', 'vendor', 'tags', 'variants.id', 'variants.sku', 'variants.product_id',
+        'images.id', 'images.src', 'images.variant_ids', 'options.name', 'options.values']);
+    assert.deepEqual(converter.serialize(rows, 'csv', { fields }).split('\r\n').slice(1), [
+        '11,lamp,Lamp,JY,,1,A,11,7,a.jpg,1,Color,"Red, Blue"',
+        '11,lamp,,,,2,B,11,8,b.jpg,,,',
+        '11,lamp,,,,,,,9,c.jpg,2,,',
+        '12,fan,Fan,JY,x,3,C,12,,,,,'
+    ]);
+    const repeated = converter.expandRecords(products, '*', { repeatParent: true });
+    assert.equal(converter.serialize(repeated, 'csv', { fields }).split('\r\n')[3], '11,lamp,Lamp,JY,,,,,9,c.jpg,2,,');
+});
