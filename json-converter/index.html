@@ -420,6 +420,12 @@
               <option value="">Load JSON to detect records</option>
             </select>
           </div>
+          <div class="mt-2 flex items-center justify-between gap-3 text-xs">
+            <label for="rowExpand" class="text-on-surface-variant">One row per</label>
+            <select id="rowExpand" class="tool-input rounded-md px-2 py-1.5 max-w-[70%]" aria-label="One row per">
+              <option value="">Record</option>
+            </select>
+          </div>
           <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-on-surface-variant" aria-live="polite">
             <span class="stat-chip">Input records: <strong id="inputCount" class="text-on-surface">0</strong></span>
             <span class="stat-chip">Matching: <strong id="matchingCount" class="text-on-surface">0</strong></span>
@@ -476,6 +482,9 @@
               UTF-8 BOM for Excel</label>
             <label id="formulaWrap" class="flex items-center gap-2"><input id="formulaOption" type="checkbox" checked
                 class="rounded" /> Protect spreadsheet formulas</label>
+            <label id="numbersTextWrap" class="flex items-center gap-2"
+              title="Writes numbers as =&quot;9049389793517&quot; so Excel shows full IDs instead of 9.04939E+12. Turn off for imports into other systems (e.g. Shopify).">
+              <input id="numbersTextOption" type="checkbox" checked class="rounded" /> Keep long IDs exact in Excel</label>
             <label id="flattenWrap" class="flex items-center gap-2"><input id="flattenOption" type="checkbox" checked
                 class="rounded" /> Flatten nested fields</label>
             <label id="minifyWrap" class="flex items-center gap-2"><input id="minifyOption" type="checkbox"

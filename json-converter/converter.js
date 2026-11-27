@@ -141,7 +141,9 @@
             return;
         }
         if (Array.isArray(value)) {
-            if (value.length === 0) addField(fields, seen, path, value);
+            // Lists of plain values (tags, variant_ids, option values) stay in one cell.
+            if (path && value.every(item => item === null || typeof item !== 'object')) addField(fields, seen, path, value);
+            else if (value.length === 0) addField(fields, seen, path, value);
             else value.forEach((item, index) => visitFields(item, path ? path + '.' + index : String(index), fields, seen, depth + 1));
             return;
         }
@@ -154,12 +156,71 @@
         addField(fields, seen, path || '$value', value);
     }
 
+    // Orders fields so indexed array columns stay together (variants.0.*, variants.1.*, ... variants.4.*)
+    // and follow the key order of the source records, instead of the order they were first seen.
+    function sortFields(fields) {
+        const rank = new Map();
+        const template = parts => parts.map(part => /^\d+$/.test(part) ? '#' : part).join('\u0000');
+        const split = fields.map(field => splitPath(field.path));
+        split.forEach(parts => {
+            for (let i = 1; i <= parts.length; i++) {
+                const key = template(parts.slice(0, i));
+                if (!rank.has(key)) rank.set(key, rank.size);
+            }
+        });
+        const order = fields.map((field, index) => index);
+        order.sort((x, y) => {
+            const a = split[x], b = split[y];
+            for (let i = 0; i < Math.min(a.length, b.length); i++) {
+                const aNum = /^\d+$/.test(a[i]), bNum = /^\d+$/.test(b[i]);
+                if (aNum && bNum) {
+                    if (a[i] !== b[i]) return Number(a[i]) - Number(b[i]);
+                    continue;
+                }
+                const ra = rank.get(template(a.slice(0, i + 1))), rb = rank.get(template(b.slice(0, i + 1)));
+                if (ra !== rb) return ra - rb;
+            }
+            return a.length - b.length || x - y;
+        });
+        return order.map(index => fields[index]);
+    }
+
     function discoverFields(records) {
         const fields = [];
         const seen = new Set();
         records.forEach(record => visitFields(record, '', fields, seen, 0));
-        return fields.filter(field => !['object', 'array'].includes(field.type) ||
-            !fields.some(candidate => candidate.path !== field.path && candidate.path.startsWith(field.path + '.')));
+        return sortFields(fields.filter(field => !['object', 'array'].includes(field.type) ||
+            !fields.some(candidate => candidate.path !== field.path && candidate.path.startsWith(field.path + '.'))));
+    }
+
+    // Arrays of objects directly inside the records (e.g. "variants", "images") that can be expanded into rows.
+    function discoverRowArrays(records) {
+        const found = [];
+        records.slice(0, 200).forEach(record => {
+            if (!record || typeof record !== 'object' || Array.isArray(record)) return;
+            Object.keys(record).forEach(key => {
+                const value = record[key];
+                if (Array.isArray(value) && value.some(item => item && typeof item === 'object' && !Array.isArray(item)) &&
+                    !found.includes(key)) found.push(key);
+            });
+        });
+        return found;
+    }
+
+    // One output row per item of record[key]; the parent's other fields repeat on each row.
+    function expandRecords(records, key) {
+        if (!key) return records.slice();
+        const output = [];
+        records.forEach(record => {
+            const items = record && typeof record === 'object' ? record[key] : undefined;
+            if (!Array.isArray(items) || !items.length) { output.push(record); return; }
+            items.forEach(item => {
+                const row = Object.assign({}, record);
+                row[key] = item;
+                output.push(row);
+            });
+        });
+        return output;
     }
 
     function effectiveFields(fields, selectedPaths, mode, order) {
@@ -258,8 +319,13 @@
         });
     }
 
+    function isPlainList(value) {
+        return Array.isArray(value) && value.every(item => item === null || typeof item !== 'object');
+    }
+
     function cellValue(value, emptyValue) {
-        if (value === null || value === undefined || value === '') return emptyValue == null ? '' : String(emptyValue);
+        if (value === null || value === undefined || value === '' || (Array.isArray(value) && !value.length)) return emptyValue == null ? '' : String(emptyValue);
+        if (isPlainList(value)) return value.filter(item => item !== null).join(', ');
         if (typeof value === 'object') return JSON.stringify(value);
         return String(value);
     }
@@ -267,13 +333,15 @@
     function csvEscape(value, delimiter, options) {
         let text = cellValue(value, options.emptyValue);
         if (options.protectFormulas && typeof value === 'string' && /^[\s]*[=+\-@\t\r]/.test(value)) text = "'" + text;
+        // Excel re-parses CSV numbers (9049389793517 -> 9.04939E+12, 00123 -> 123); ="..." keeps the exact text.
+        else if (options.numbersAsText && /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(text)) text = '="' + text + '"';
         if (text.includes('"') || text.includes(delimiter) || /[\r\n]/.test(text)) text = '"' + text.replace(/"/g, '""') + '"';
         return text;
     }
 
     function toCSV(rows, columns, options) {
-        const settings = Object.assign({ delimiter: ',', bom: false, emptyValue: '', protectFormulas: false }, options || {});
-        const output = [columns.map(column => csvEscape(column, settings.delimiter, settings)).join(settings.delimiter)];
+        const settings = Object.assign({ delimiter: ',', bom: false, emptyValue: '', protectFormulas: false, numbersAsText: false }, options || {});
+        const output = [columns.map(column => csvEscape(column, settings.delimiter, Object.assign({}, settings, { numbersAsText: false }))).join(settings.delimiter)];
         rows.forEach(row => output.push(columns.map(column => csvEscape(row && row[column], settings.delimiter, settings)).join(settings.delimiter)));
         return (settings.bom ? '\uFEFF' : '') + output.join('\r\n');
     }
@@ -320,10 +388,9 @@
     }
 
     function sheetCell(value, emptyValue) {
-        if (value === null || value === undefined || value === '') return emptyValue ? String(emptyValue) : null;
-        if (typeof value === 'number') return Number.isFinite(value) ? value : String(value);
-        if (typeof value === 'boolean') return value;
-        const text = typeof value === 'object' ? JSON.stringify(value) : String(value);
+        // Every value is written as text so Excel shows it exactly as in the JSON (no 9.04939E+12 for long IDs).
+        if (value === null || value === undefined || value === '' || (Array.isArray(value) && !value.length)) return emptyValue ? String(emptyValue) : null;
+        const text = isPlainList(value) ? value.filter(item => item !== null).join(', ') : typeof value === 'object' ? JSON.stringify(value) : String(value);
         return text.length > 32767 ? text.slice(0, 32767) : text;
     }
 
@@ -343,7 +410,7 @@
                 : built.rows;
             return JSON.stringify(output, null, settings.minified ? 0 : 2);
         }
-        if (format === 'xlsx') return toCSV(built.rows, built.columns, Object.assign({}, settings.csv, { delimiter: '	', bom: false, protectFormulas: false }));
+        if (format === 'xlsx') return toCSV(built.rows, built.columns, Object.assign({}, settings.csv, { delimiter: '	', bom: false, protectFormulas: false, numbersAsText: false }));
         if (format === 'xml') return toXML(built.rows, settings.xml);
         if (format === 'tsv') return toCSV(built.rows, built.columns, Object.assign({}, settings.csv, { delimiter: '\t' }));
         if (format === 'excel-csv') return toCSV(built.rows, built.columns, Object.assign({}, settings.csv, { bom: true }));
@@ -407,6 +474,8 @@
         discoverSources,
         getSourceRecords,
         discoverFields,
+        discoverRowArrays,
+        expandRecords,
         effectiveFields,
         uniqueHeaders,
         buildRows,

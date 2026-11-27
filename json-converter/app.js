@@ -5,7 +5,7 @@
     const $ = id => document.getElementById(id);
     const els = {
         input: $('jsonInput'), drop: $('dropZone'), file: $('fileInput'), fileInfo: $('fileInfo'), inputSize: $('inputSize'),
-        error: $('parseError'), source: $('recordSource'), inputCount: $('inputCount'), matchingCount: $('matchingCount'),
+        error: $('parseError'), source: $('recordSource'), expand: $('rowExpand'), inputCount: $('inputCount'), matchingCount: $('matchingCount'),
         processing: $('processingState'), fields: $('fieldList'), fieldSearch: $('fieldSearch'), fieldMode: $('fieldMode'),
         columnCount: $('columnCount'), undo: $('undoFieldsBtn'), filterList: $('filterList'), filterJoin: $('filterJoin'),
         excludeMatches: $('excludeMatches'), format: $('formatSelect'), filename: $('fileName'), delimiter: $('delimiterSelect'),
@@ -20,7 +20,7 @@
         parsed: null, sources: [], records: [], fields: [], selected: new Set(), mode: 'include', order: [],
         aliases: Object.create(null), conditions: [], join: 'and', excludeMatches: false, currentText: '',
         worker: null, requestId: 0, processId: 0, debounce: 0, history: [], fileName: '', isLoading: false,
-        keepSelectionOnNextParse: false, savedSourcePath: null
+        keepSelectionOnNextParse: false, savedSourcePath: null, savedExpand: null
     };
 
     const operators = [
@@ -62,7 +62,16 @@
 
     function getRecordsForSource() {
         if (!state.parsed) return [];
-        return api.getSourceRecords(state.parsed, els.source.value);
+        return api.expandRecords(api.getSourceRecords(state.parsed, els.source.value), els.expand.value);
+    }
+
+    // Lists arrays of objects inside the current source records (e.g. variants, images) as row options.
+    function renderExpandOptions() {
+        const records = state.parsed ? api.getSourceRecords(state.parsed, els.source.value) : [];
+        const keys = api.discoverRowArrays(records);
+        const wanted = state.savedExpand !== null ? state.savedExpand : els.expand.value;
+        setOptions(els.expand, [{ value: '', label: 'Record' }].concat(keys.map(key => ({ value: key, label: 'Item in ' + key }))),
+            keys.includes(wanted) ? wanted : '');
     }
 
     function rememberFields() {
@@ -264,6 +273,7 @@
                 delimiter: format === 'tsv' ? '\t' : els.delimiter.value,
                 bom: encoding === 'utf-8' && (els.bom.checked || format === 'excel-csv'),
                 protectFormulas: els.formula.checked,
+                numbersAsText: $('numbersTextOption').checked,
                 emptyValue: els.emptyValue.value
             },
             xml: {
@@ -347,16 +357,23 @@
         const preserve = (state.fields.length > 0 || state.keepSelectionOnNextParse) &&
             fields.some(field => selected.has(field.path));
         const previousOrder = state.order.slice();
+        // Fields that did not exist before (e.g. after switching "One row per") start checked.
+        const previousPaths = new Set(state.fields.map(field => field.path));
         const aliases = state.aliases;
         state.fields = fields;
         state.selected = preserve
-            ? new Set(fields.filter(field => selected.has(field.path)).map(field => field.path))
+            ? new Set(fields.filter(field => selected.has(field.path) || (state.mode === 'include' && previousPaths.size && !previousPaths.has(field.path))).map(field => field.path))
             : new Set(fields.map(field => field.path));
         if (!preserve) state.mode = 'include';
+        // Known fields keep their saved position; new fields slot in after the known field before them.
         const orderIndex = new Map(previousOrder.map((path, index) => [path, index]));
-        state.order = fields.map(field => field.path).sort((a, b) =>
-            (orderIndex.has(a) ? orderIndex.get(a) : Number.MAX_SAFE_INTEGER) -
-            (orderIndex.has(b) ? orderIndex.get(b) : Number.MAX_SAFE_INTEGER));
+        const rank = new Map();
+        let lastRank = -1, step = 0;
+        fields.forEach(field => {
+            if (orderIndex.has(field.path)) { lastRank = orderIndex.get(field.path); step = 0; rank.set(field.path, lastRank); }
+            else rank.set(field.path, lastRank + (++step) / (fields.length + 1));
+        });
+        state.order = fields.map(field => field.path).sort((a, b) => rank.get(a) - rank.get(b));
         state.aliases = Object.assign(Object.create(null), aliases);
         state.keepSelectionOnNextParse = false;
         state.history = [];
@@ -366,8 +383,11 @@
 
     function updateSourceFields(precomputedFields) {
         state.savedSourcePath = els.source.value;
+        renderExpandOptions();
+        state.savedExpand = els.expand.value;
         const records = getRecordsForSource();
-        resetFields(precomputedFields || api.discoverFields(records));
+        const usePrecomputed = Array.isArray(precomputedFields) && !els.expand.value;
+        resetFields(usePrecomputed ? precomputedFields : api.discoverFields(records));
         renderFilters();
         storeSessionSettings();
         updatePreview();
@@ -508,6 +528,7 @@
         $('emptyValueWrap').classList.toggle('hidden', !isCsv && format !== 'xlsx');
         $('bomWrap').classList.toggle('hidden', !isCsv || format === 'tsv' || $('encodingSelect').value !== 'utf-8');
         $('formulaWrap').classList.toggle('hidden', !isCsv);
+        $('numbersTextWrap').classList.toggle('hidden', !isCsv);
         $('xmlOptions').classList.toggle('hidden', format !== 'xml');
         $('minifyWrap').classList.toggle('hidden', format !== 'json');
         $('flattenWrap').classList.toggle('hidden', format === 'xlsx');
@@ -520,9 +541,10 @@
             sessionStorage.setItem('tl-json-converter-settings', JSON.stringify({
                 format: els.format.value, mode: state.mode, selected: Array.from(state.selected),
                 order: state.order, aliases: state.aliases, join: state.join, conditions: state.conditions,
-                source: els.source.value, fileName: els.filename.value, delimiter: els.delimiter.value,
+                source: els.source.value, expand: els.expand.value, fileName: els.filename.value, delimiter: els.delimiter.value,
                 encoding: $('encodingSelect').value, emptyValue: els.emptyValue.value,
                 previewLimit: els.previewLimit.value, bom: els.bom.checked, formula: els.formula.checked,
+                numbersAsText: $('numbersTextOption').checked,
                 flatten: els.flatten.checked, minify: els.minify.checked, xmlRoot: els.xmlRoot.value,
                 xmlItem: els.xmlItem.value, xmlDeclaration: els.xmlDeclaration.checked, xmlPretty: els.xmlPretty.checked
             }));
@@ -544,6 +566,7 @@
             if (saved.join === 'or' || saved.join === 'and') state.join = saved.join;
             if (Array.isArray(saved.conditions)) state.conditions = saved.conditions;
             if (typeof saved.source === 'string') state.savedSourcePath = saved.source;
+            if (typeof saved.expand === 'string') state.savedExpand = saved.expand;
             if (typeof saved.fileName === 'string') els.filename.value = saved.fileName;
             if ([',', ';', '\t', '|'].includes(saved.delimiter)) els.delimiter.value = saved.delimiter;
             if (['utf-8', 'utf-16le'].includes(saved.encoding)) $('encodingSelect').value = saved.encoding;
@@ -551,6 +574,7 @@
             if (['25', '100', '500', '1000'].includes(saved.previewLimit)) els.previewLimit.value = saved.previewLimit;
             if (typeof saved.bom === 'boolean') els.bom.checked = saved.bom;
             if (typeof saved.formula === 'boolean') els.formula.checked = saved.formula;
+            if (typeof saved.numbersAsText === 'boolean') $('numbersTextOption').checked = saved.numbersAsText;
             if (typeof saved.flatten === 'boolean') els.flatten.checked = saved.flatten;
             if (typeof saved.minify === 'boolean') els.minify.checked = saved.minify;
             if (typeof saved.xmlRoot === 'string') els.xmlRoot.value = saved.xmlRoot;
@@ -582,6 +606,8 @@
     function buildWorkbookBlob(XLSX, matching, settings) {
         const rows = api.toSheetRows(matching, settings);
         const sheet = XLSX.utils.aoa_to_sheet(rows);
+        // Mark every cell as Text ("@") so Excel never converts long IDs to scientific notation.
+        Object.keys(sheet).forEach(ref => { if (ref[0] !== '!' && sheet[ref].t === 's') sheet[ref].z = '@'; });
         sheet['!cols'] = rows[0].map((_, column) => {
             let width = 8;
             for (let row = 0; row < Math.min(rows.length, 500); row++) {
@@ -728,7 +754,8 @@
         parseInput();
         els.input.focus();
     });
-    els.source.addEventListener('change', updateSourceFields);
+    els.source.addEventListener('change', () => { state.savedExpand = ''; updateSourceFields(); });
+    els.expand.addEventListener('change', () => { state.savedExpand = els.expand.value; updateSourceFields(); });
     els.fieldSearch.addEventListener('input', renderFields);
     els.fieldMode.addEventListener('change', () => {
         rememberFields();
@@ -847,7 +874,7 @@
     $('restoreFiltersBtn').addEventListener('click', restoreFilters);
 
     [els.format, els.filename, els.delimiter, $('encodingSelect'), els.emptyValue, els.previewLimit, els.bom, els.formula,
-        els.flatten, els.minify, els.xmlRoot, els.xmlItem, els.xmlDeclaration, els.xmlPretty].forEach(control => {
+        els.flatten, $('numbersTextOption'), els.minify, els.xmlRoot, els.xmlItem, els.xmlDeclaration, els.xmlPretty].forEach(control => {
         control.addEventListener('input', () => {
             if (control === els.format || control === $('encodingSelect')) setFormatVisibility();
             storeSessionSettings();

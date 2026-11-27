@@ -42,7 +42,7 @@ test('retains mixed null and nested array values without exposing array siblings
         { variants: [{ sku: 'B', cost: 9 }] }
     ];
     const fields = converter.discoverFields(records);
-    assert.deepEqual(fields.map(field => field.path), ['variants.0', 'variants.1.sku', 'variants.1.cost', 'variants.0.sku', 'variants.0.cost']);
+    assert.deepEqual(fields.map(field => field.path), ['variants.0', 'variants.0.sku', 'variants.0.cost', 'variants.1.sku', 'variants.1.cost']);
     const safeFields = fields.filter(field => field.path.endsWith('.sku'));
     const result = converter.buildRows(records, safeFields, { flatten: false });
     assert.deepEqual(result.rows, [{ variants: [null, { sku: 'A' }] }, { variants: [{ sku: 'B' }] }]);
@@ -124,13 +124,13 @@ test('processes a large set of records with stable field discovery', () => {
     assert.equal(converter.filterRecords(records, [{ field: 'id', operator: 'greater', value: 9990 }]).length, 9);
 });
 
-test('builds typed spreadsheet rows for XLSX export', () => {
+test('builds text spreadsheet rows for XLSX export', () => {
     const records = [{ id: 1, ok: true, tags: ['a'], note: null }, { id: 2, ok: false, note: 'x' }];
     const fields = converter.discoverFields(records);
     const rows = converter.toSheetRows(records, { fields, csv: { emptyValue: '' } });
     assert.deepEqual(rows[0], fields.map(field => field.path));
-    assert.equal(rows[1][0], 1);
-    assert.equal(rows[1][1], true);
+    assert.equal(rows[1][0], '1');
+    assert.equal(rows[1][1], 'true');
     assert.equal(rows[1][rows[0].indexOf('note')], null);
     assert.equal(converter.downloadDetails('', 'xlsx', 'report.xlsx').fileName, 'report.xlsx');
 });
@@ -149,4 +149,41 @@ test('reads keys that contain literal dots', () => {
     assert.match(csv.split('\r\n')[1], /,5$/);
     const nested = JSON.parse(converter.serialize(records, 'json', { fields, flatten: false }));
     assert.deepEqual(nested[0], records[0]);
+});
+
+test('keeps indexed columns grouped and plain lists in one cell (Shopify products)', () => {
+    const products = [
+        { id: 1, tags: [], variants: [{ sku: 'A1', ids: [7] }, { sku: 'A2', ids: [] }], images: [{ src: 'a.jpg', variant_ids: [] }], options: [{ name: 'Color', values: ['Red', 'Blue'] }] },
+        { id: 2, tags: ['x', 'y'], variants: [{ sku: 'B1', ids: [] }, { sku: 'B2', ids: [] }, { sku: 'B3', ids: [9] }], images: [{ src: 'b.jpg', variant_ids: [9] }, { src: 'c.jpg', variant_ids: [] }], options: [{ name: 'Color', values: ['Red'] }] }
+    ];
+    const fields = converter.discoverFields(products);
+    assert.deepEqual(fields.map(field => field.path), [
+        'id', 'tags', 'variants.0.sku', 'variants.0.ids', 'variants.1.sku', 'variants.1.ids', 'variants.2.sku', 'variants.2.ids',
+        'images.0.src', 'images.0.variant_ids', 'images.1.src', 'images.1.variant_ids', 'options.0.name', 'options.0.values'
+    ]);
+    const csv = converter.serialize(products, 'csv', { fields }).split('\r\n');
+    assert.equal(csv[1], '1,,A1,7,A2,,,,a.jpg,,,,Color,"Red, Blue"');
+    assert.equal(csv[2], '2,"x, y",B1,,B2,,B3,9,b.jpg,9,c.jpg,,Color,Red');
+});
+
+test('expands a nested array into one row per item', () => {
+    const products = [{ id: 1, title: 'Lamp', variants: [{ sku: 'A' }, { sku: 'B' }] }, { id: 2, title: 'Fan', variants: [] }];
+    assert.deepEqual(converter.discoverRowArrays(products), ['variants']);
+    const rows = converter.expandRecords(products, 'variants');
+    const fields = converter.discoverFields(rows);
+    assert.deepEqual(fields.map(field => field.path), ['id', 'title', 'variants.sku']);
+    assert.deepEqual(converter.serialize(rows, 'csv', { fields }).split('\r\n'), ['id,title,variants.sku', '1,Lamp,A', '1,Lamp,B', '2,Fan,']);
+    assert.equal(products[0].variants.length, 2);
+});
+
+test('keeps long IDs exact when CSV is opened in Excel', () => {
+    const records = [{ id: 9049389793517, price: '135.99', zip: '00123', title: 'Lamp', note: '=SUM(A1)' }];
+    const fields = converter.discoverFields(records);
+    const on = converter.serialize(records, 'csv', { fields, csv: { numbersAsText: true, protectFormulas: true } }).split('\r\n');
+    assert.equal(on[0], 'id,price,zip,title,note');
+    assert.equal(on[1], '"=""9049389793517""","=""135.99""","=""00123""",Lamp,\'=SUM(A1)');
+    const off = converter.serialize(records, 'csv', { fields, csv: {} }).split('\r\n');
+    assert.equal(off[1], '9049389793517,135.99,00123,Lamp,=SUM(A1)');
+    const sheet = converter.toSheetRows(records, { fields });
+    assert.deepEqual(sheet[1].slice(0, 3), ['9049389793517', '135.99', '00123']);
 });
