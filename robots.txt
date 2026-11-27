@@ -1,4 +1,4 @@
-# https://shailesh-04.github.io/tl/
+# https://shailesh-04.github.io/byteHub/
 # All tools run client-side. Crawling is welcome.
 
 User-agent: *
@@ -83,4 +83,4 @@ Crawl-delay: 10
 User-agent: MJ12bot
 Crawl-delay: 10
 
-Sitemap: https://shailesh-04.github.io/tl/sitemap.xml
+Sitemap: https://shailesh-04.github.io/byteHub/sitemap.xml

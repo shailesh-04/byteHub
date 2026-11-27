@@ -1,10 +1,10 @@
 {
-  "name": "TL — Tools Library",
-  "short_name": "TL Tools",
+  "name": "byteHub — Tools Library",
+  "short_name": "byteHub Tools",
   "description": "Free, open-source developer tools that run entirely in your browser: JSON, CSV, XLSX and XML converters, Base64, regex, UUID, Markdown, image and video tools.",
-  "start_url": "/tl/",
-  "scope": "/tl/",
-  "id": "/tl/",
+  "start_url": "/byteHub/",
+  "scope": "/byteHub/",
+  "id": "/byteHub/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0b1326",
@@ -20,9 +20,9 @@
     }
   ],
   "shortcuts": [
-    { "name": "JSON Formatter", "url": "/tl/json-formatter/" },
-    { "name": "JSON Converter & Filter", "url": "/tl/json-converter/" },
-    { "name": "Image Optimizer", "url": "/tl/image-optimizer/" },
-    { "name": "Video Converter", "url": "/tl/video-converter/" }
+    { "name": "JSON Formatter", "url": "/byteHub/json-formatter/" },
+    { "name": "JSON Converter & Filter", "url": "/byteHub/json-converter/" },
+    { "name": "Image Optimizer", "url": "/byteHub/image-optimizer/" },
+    { "name": "Video Converter", "url": "/byteHub/video-converter/" }
   ]
 }

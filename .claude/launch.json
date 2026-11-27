@@ -1,1 +1,14 @@
-{"version":"0.0.1","configurations":[{"name":"site","runtimeExecutable":"python","runtimeArgs":["-m","http.server","8765","--directory","E:/ITS ME/tl"],"port":8765}]}
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "site",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "-e",
+        "const h=require('http'),f=require('fs'),p=require('path');const root=p.resolve('..');const t={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webmanifest':'application/manifest+json','.txt':'text/plain','.xml':'application/xml'};h.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);let fp=p.join(root,u);if(!fp.startsWith(root)){r.writeHead(403);return r.end();}f.stat(fp,(e,s)=>{if(!e&&s.isDirectory())fp=p.join(fp,'index.html');f.readFile(fp,(e2,d)=>{if(e2){r.writeHead(404);return r.end('Not found');}r.writeHead(200,{'Content-Type':t[p.extname(fp)]||'application/octet-stream'});r.end(d);});});}).listen(process.env.PORT||8765);"
+      ],
+      "port": 8765
+    }
+  ]
+}
