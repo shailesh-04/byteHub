@@ -22,7 +22,7 @@ const FORMATS = {
  */
 const QUALITY = {
   high:    { crf: 20, vpxCrf: 10, vpxRate: '4M',   abr: '192k', mp3: '320k', gifFps: 15, q: 3 },
-  medium:  { crf: 26, vpxCrf: 20, vpxRate: '2M',   abr: '128k', mp3: '192k', gifFps: 12, q: 5 },
+  medium:  { crf: 23, vpxCrf: 20, vpxRate: '2M',   abr: '128k', mp3: '192k', gifFps: 12, q: 5 },
   low:     { crf: 32, vpxCrf: 32, vpxRate: '800k',  abr: '96k',  mp3: '128k', gifFps: 10, q: 9 },
 };
 

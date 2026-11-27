@@ -76,7 +76,18 @@ function buildFfmpegOptions(fmt, quality, opts, probeData) {
   if (!opts.height) {
     scaleFilter = 'scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1';
   } else {
-    scaleFilter = "scale=-2:trunc(min(" + opts.height + "\\,ih)/2)*2,setsar=1";
+    // -r applies to the SHORTER side (like "720p"), so vertical phone videos
+    // are not squashed. Account for rotation metadata (phones record rotated).
+    const rot = Math.abs(parseInt(
+      (videoStream.tags && videoStream.tags.rotate) ||
+      ((videoStream.side_data_list || []).find(d => d.rotation !== undefined) || {}).rotation || 0, 10)) % 180;
+    let w = videoStream.width || 0;
+    let h = videoStream.height || 0;
+    if (rot === 90) [w, h] = [h, w];
+    const portrait = h > w;
+    scaleFilter = portrait
+      ? "scale=trunc(min(" + opts.height + "\\,iw)/2)*2:-2:flags=lanczos,setsar=1"
+      : "scale=-2:trunc(min(" + opts.height + "\\,ih)/2)*2:flags=lanczos,setsar=1";
   }
 
   // ── Video codec ───────────────────────────────────────────────────
@@ -97,7 +108,7 @@ function buildFfmpegOptions(fmt, quality, opts, probeData) {
     outOpts.push(...(withAudio ? ['-c:a libmp3lame', '-b:a ' + quality.abr] : ['-an']));
   } else {
     // mp4 / mov / mkv  →  H.264
-    outOpts.push('-c:v libx264', '-preset veryfast', '-crf ' + quality.crf, '-pix_fmt yuv420p');
+    outOpts.push('-c:v libx264', '-preset medium', '-crf ' + quality.crf, '-pix_fmt yuv420p');
     outOpts.push(...(withAudio ? ['-c:a aac', '-b:a ' + quality.abr] : ['-an']));
     if (fmt === 'mp4' || fmt === 'mov') outOpts.push('-movflags +faststart');
   }

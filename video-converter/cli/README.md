@@ -187,3 +187,13 @@ By default, each resized MP4 is attached to the product as a new Shopify video. 
 | `high` | 20 | 192 kb/s |
 | `medium` | 26 | 128 kb/s |
 | `low` | 32 | 96 kb/s |
+
+
+
+## Examples recent used
+
+- downloded all video change extention and resize all video
+
+```
+ node index.js convert "D:/ITS FOR ME/Social Video/Dropbox Videos/*.mp4" "D:/ITS FOR ME/Social Video/Dropbox Videos/*.mov" -f mp4 -q medium -r 720 -o "D:/ITS FOR ME/Social Video/Resized"
+```
